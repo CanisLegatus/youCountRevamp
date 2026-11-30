@@ -1,0 +1,7 @@
+.godot/
+build/
+*.keystore
+*.apk
+*.aab
+server/data/
+server/youcount-server

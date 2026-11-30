@@ -1,0 +1,28 @@
+config_version=5
+
+[application]
+config/name="youCount"
+config/description="Классический режим и онлайн-дуэли на устный счёт"
+run/main_scene="res://ui/main.tscn"
+config/icon="res://assets/heart.png"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+Audio="*res://services/audio.gd"
+Online="*res://services/online.gd"
+
+[display]
+window/size/viewport_width=414
+window/size/viewport_height=736
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.2, 0.2, 0.2, 1)
+
+[youcount]
+network/base_url="http://127.0.0.1:8080"

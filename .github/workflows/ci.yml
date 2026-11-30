@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: server/go.sum
+      - name: Check the Go server
+        working-directory: server
+        run: |
+          go vet ./...
+          go test -race ./...
+          go build -o "${RUNNER_TEMP}/youcount-server" .
+      - name: Install Godot 4.7.2
+        shell: bash
+        run: |
+          cd "${RUNNER_TEMP}"
+          archive=Godot_v4.7.2-stable_linux.x86_64.zip
+          curl --fail --location --retry 3 --output "$archive" "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/$archive"
+          echo "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65  $archive" | sha512sum --check
+          unzip -q "$archive"
+          ln -s "${RUNNER_TEMP}/Godot_v4.7.2-stable_linux.x86_64" "${RUNNER_TEMP}/godot"
+      - name: Import the project and run client integration tests
+        shell: bash
+        run: |
+          export XDG_DATA_HOME="${RUNNER_TEMP}/godot-user-data"
+          export YOUCOUNT_DATA="${RUNNER_TEMP}/test-records.json"
+          "${RUNNER_TEMP}/youcount-server" &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/healthz
+          "${RUNNER_TEMP}/godot" --headless --editor --import --path . 2>&1 | tee "${RUNNER_TEMP}/godot-import.log"
+          ! grep -E '^(ERROR|SCRIPT ERROR):' "${RUNNER_TEMP}/godot-import.log"
+          "${RUNNER_TEMP}/godot" --headless --path . res://tests/smoke.tscn -- --online 2>&1 | tee "${RUNNER_TEMP}/godot-tests.log"
+          ! grep -E '^(ERROR|SCRIPT ERROR):' "${RUNNER_TEMP}/godot-tests.log"
