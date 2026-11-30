@@ -15,7 +15,7 @@ Online="*res://services/online.gd"
 window/size/viewport_width=414
 window/size/viewport_height=736
 window/stretch/mode="canvas_items"
-window/stretch/aspect="keep"
+window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [rendering]

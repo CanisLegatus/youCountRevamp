@@ -62,9 +62,9 @@ func _ready() -> void:
 func _start() -> void:
 	run.start(Time.get_ticks_msec(), randi())
 	ready_button.hide()
-	_slide_in(submit_button, 414.0)
-	_slide_in(skip_button, -414.0)
-	_slide_in(quit_button, 414.0)
+	_slide_in(submit_button, size.x)
+	_slide_in(skip_button, -size.x)
+	_slide_in(quit_button, size.x)
 	Audio.music("classic")
 	_render()
 	set_process(true)
@@ -142,11 +142,11 @@ func _level_up() -> void:
 		level_tween.kill()
 	Audio.effect("level")
 	level_banner.show()
-	level_banner.position.x = -414.0
+	level_banner.position.x = -size.x
 	level_tween = create_tween()
 	level_tween.tween_property(level_banner, "position:x", 0.0, 0.25)
 	level_tween.tween_interval(1.75)
-	level_tween.tween_property(level_banner, "position:x", 414.0, 0.25)
+	level_tween.tween_property(level_banner, "position:x", size.x, 0.25)
 	level_tween.tween_callback(level_banner.hide)
 
 
